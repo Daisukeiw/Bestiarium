@@ -1,11 +1,20 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { EMPTY_MONSTER } from '@/constants/monsterOptions';
-import type { AbilityKey, MonsterInput } from '@/types/Monster';
+import type { AbilityKey, Monster, MonsterInput } from '@/types/Monster';
 import type { MonsterAction } from '@/types/MonsterAction';
 
-export function useMonsterForm(initial: MonsterInput = EMPTY_MONSTER) {
-  const [values, setValues] = useState<MonsterInput>(initial);
+// monster: ficha carregada para edição; quando chega, preenche o formulário.
+export function useMonsterForm(monster?: Monster | null) {
+  const [values, setValues] = useState<MonsterInput>(EMPTY_MONSTER);
 
+  useEffect(() => {
+    if (monster) {
+      const { id: _id, owner: _owner, createdAt: _createdAt, ...input } = monster;
+      setValues(input);
+    }
+  }, [monster]);
+
+  // Sempre cria um objeto novo (nunca altera o anterior): é assim que o React percebe a mudança e redesenha.
   const setField = useCallback(
     <K extends keyof MonsterInput>(field: K, value: MonsterInput[K]) =>
       setValues((prev) => ({ ...prev, [field]: value })),

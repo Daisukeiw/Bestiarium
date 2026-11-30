@@ -10,6 +10,8 @@ export function WebNav() {
       <Text style={styles.brand}>Fichas de Monstros</Text>
       {user && (
         <View style={styles.right}>
+          <Text style={styles.link} onPress={() => router.replace('/fichas')}>Fichas</Text>
+          <Text style={styles.link} onPress={() => router.replace('/session')}>Sessão</Text>
           <Text style={styles.user}>{user}</Text>
           <Text
             style={styles.logout}
@@ -33,6 +35,7 @@ const styles = StyleSheet.create({
   },
   brand: { color: Colors.accentText, fontWeight: '700', fontSize: 18 },
   right: { flexDirection: 'row', gap: 16, alignItems: 'center' },
-  user: { color: Colors.accentText },
+  user: { color: Colors.accentText, opacity: 0.8 },
+  link: { color: Colors.accentText, fontWeight: '600' },
   logout: { color: Colors.accentText, fontWeight: '700', textDecorationLine: 'underline' },
 });

@@ -1,9 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { AbilityScoreBlock } from '@/components/AbilityScoreBlock';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { MonsterSheet } from '@/components/MonsterSheet';
 import { showAlert } from '@/components/alert/showAlert';
 import { PrimaryButton } from '@/components/bestiary/PrimaryButton';
-import { ABILITIES, ACTION_KINDS } from '@/constants/monsterOptions';
 import { Colors } from '@/constants/colors';
 import { useAuth } from '@/context/AuthContext';
 import { useMonster } from '@/hooks/useMonster';
@@ -41,33 +40,7 @@ export default function MonsterDetails() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      {monster.imagePath && <Image source={{ uri: monster.imagePath }} style={styles.image} />}
-      <Text style={styles.name}>{monster.name}</Text>
-      <Text style={styles.sub}>{monster.size} {monster.type}, {monster.alignment}</Text>
-
-      <Text style={styles.line}><Text style={styles.bold}>Classe de Armadura</Text> {monster.armorClass}</Text>
-      <Text style={styles.line}><Text style={styles.bold}>Pontos de Vida</Text> {monster.hitPoints}</Text>
-      <Text style={styles.line}><Text style={styles.bold}>Deslocamento</Text> {monster.speed}</Text>
-      <Text style={styles.line}><Text style={styles.bold}>Nível de Desafio</Text> {monster.challengeRating}</Text>
-
-      <View style={styles.abilities}>
-        {ABILITIES.map(({ key, label }) => (
-          <AbilityScoreBlock key={key} label={label} score={monster.abilities[key]} />
-        ))}
-      </View>
-
-      {ACTION_KINDS.map(({ kind, label }) => {
-        const items = monster.actions.filter((a) => a.kind === kind);
-        if (items.length === 0) return null;
-        return (
-          <View key={kind}>
-            <Text style={styles.section}>{label}s</Text>
-            {items.map((a, i) => (
-              <Text key={i} style={styles.line}><Text style={styles.bold}>{a.name}. </Text>{a.description}</Text>
-            ))}
-          </View>
-        );
-      })}
+      <MonsterSheet monster={monster} />
 
       <View style={{ marginTop: 20 }}>
         <PrimaryButton title="Exportar PDF" onPress={() => run(async () => shareFile((await exportMonsterPdf(user!, monster)).uri))} />
@@ -82,11 +55,4 @@ export default function MonsterDetails() {
 const styles = StyleSheet.create({
   content: { padding: 16 },
   empty: { color: Colors.muted, textAlign: 'center', marginTop: 40 },
-  image: { width: '100%', height: 220, borderRadius: 10, marginBottom: 12 },
-  name: { fontSize: 26, fontWeight: '700', color: Colors.accent },
-  sub: { fontStyle: 'italic', color: Colors.muted, marginBottom: 12 },
-  line: { color: Colors.ink, marginBottom: 4 },
-  bold: { fontWeight: '700' },
-  abilities: { flexDirection: 'row', gap: 6, marginVertical: 14 },
-  section: { color: Colors.accent, fontWeight: '700', fontSize: 18, marginTop: 12, marginBottom: 4, borderBottomWidth: 1, borderBottomColor: Colors.accent },
 });

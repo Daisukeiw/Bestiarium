@@ -7,7 +7,7 @@ export function Field({ label, style, ...props }: Props) {
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput placeholderTextColor={Colors.muted} style={[styles.input, style]} {...props} />
+      <TextInput accessibilityLabel={label} placeholderTextColor={Colors.muted} style={[styles.input, style]} {...props} />
     </View>
   );
 }

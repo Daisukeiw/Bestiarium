@@ -15,6 +15,7 @@ export function PrimaryButton({ title, onPress, loading, disabled, variant = 'pr
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
       disabled={disabled || loading}
       style={[
         styles.button,

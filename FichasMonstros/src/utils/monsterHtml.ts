@@ -1,7 +1,9 @@
-import { ABILITIES, ACTION_KINDS } from '@/constants/monsterOptions';
+import { ABILITIES, ACTION_KINDS, STAT_LINES } from '@/constants/monsterOptions';
 import type { Monster } from '@/types/Monster';
 import { formatModifier } from './abilityModifier';
+import { proficiencyBonus } from './monsterDetails';
 
+// O texto vem do usuário: sem escapar, um "<" no nome quebraria (ou injetaria código) no HTML do PDF.
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -12,13 +14,22 @@ export function buildMonsterHtml(monster: Monster, imageDataUri?: string) {
       `<div class="ab"><b>${label}</b><br>${monster.abilities[key]} (${formatModifier(monster.abilities[key])})</div>`,
   ).join('');
 
-  const sections = ACTION_KINDS.map(({ kind, label }) => {
+  const statLines = STAT_LINES.filter(({ key }) => monster[key].trim())
+    .map(({ key, label }) => `<b>${label}</b> ${escapeHtml(monster[key])}<br>`)
+    .join('');
+  const bonus = proficiencyBonus(monster.challengeRating);
+  const hitDice = monster.hitDice ? ` (${escapeHtml(monster.hitDice)})` : '';
+  const description = monster.description.trim()
+    ? `<h2>Descrição</h2><p>${escapeHtml(monster.description).replace(/\n/g, '<br>')}</p>`
+    : '';
+
+  const sections = ACTION_KINDS.map(({ kind, title }) => {
     const items = monster.actions.filter((a) => a.kind === kind);
     if (items.length === 0) return '';
     const rows = items
       .map((a) => `<p><b><i>${escapeHtml(a.name)}.</i></b> ${escapeHtml(a.description)}</p>`)
       .join('');
-    return `<h2>${label}s</h2>${rows}`;
+    return `<h2>${title}</h2>${rows}`;
   }).join('');
 
   return `<html><head><meta charset="utf-8"><style>
@@ -31,10 +42,11 @@ export function buildMonsterHtml(monster: Monster, imageDataUri?: string) {
     <div class="sub">${escapeHtml(monster.size)} ${escapeHtml(monster.type)}, ${escapeHtml(monster.alignment)}</div>
     ${imageDataUri ? `<img src="${imageDataUri}" />` : ''}
     <p><b>Classe de Armadura</b> ${monster.armorClass}<br>
-       <b>Pontos de Vida</b> ${monster.hitPoints}<br>
-       <b>Deslocamento</b> ${escapeHtml(monster.speed)}<br>
-       <b>Nível de Desafio</b> ${escapeHtml(monster.challengeRating)}</p>
+       <b>Pontos de Vida</b> ${monster.hitPoints}${hitDice}<br>
+       <b>Deslocamento</b> ${escapeHtml(monster.speed)}</p>
     <div class="row">${abilities}</div>
+    <p>${statLines}<b>Nível de Desafio</b> ${escapeHtml(monster.challengeRating)}${bonus === null ? '' : ` (proficiência +${bonus})`}</p>
     ${sections}
+    ${description}
   </body></html>`;
 }

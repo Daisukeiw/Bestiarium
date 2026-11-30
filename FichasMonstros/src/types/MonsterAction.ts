@@ -1,4 +1,4 @@
-export type ActionKind = 'trait' | 'action' | 'reaction' | 'legendary';
+export type ActionKind = 'trait' | 'action' | 'bonus' | 'reaction' | 'legendary';
 
 export type MonsterAction = {
   kind: ActionKind;

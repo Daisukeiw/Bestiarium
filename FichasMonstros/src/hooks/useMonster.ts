@@ -7,6 +7,7 @@ export function useMonster(owner: string, id: number | undefined) {
   const [monster, setMonster] = useState<Monster | null>(null);
   const [loading, setLoading] = useState(id !== undefined);
 
+  // useFocusEffect (e não useEffect): recarrega ao voltar para a tela, ex.: depois de editar a ficha.
   useFocusEffect(
     useCallback(() => {
       if (id === undefined) return;

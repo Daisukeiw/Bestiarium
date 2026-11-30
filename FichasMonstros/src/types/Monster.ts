@@ -2,7 +2,22 @@ import type { MonsterAction } from './MonsterAction';
 
 export type AbilityKey = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 
-export type Monster = {
+// Campos de texto livre do bloco de estatísticas (guardados juntos na coluna details do SQLite).
+export type DetailKey =
+  | 'hitDice'
+  | 'savingThrows'
+  | 'skills'
+  | 'damageVulnerabilities'
+  | 'damageResistances'
+  | 'damageImmunities'
+  | 'conditionImmunities'
+  | 'senses'
+  | 'languages'
+  | 'description';
+
+export type MonsterDetails = Record<DetailKey, string>;
+
+export type Monster = MonsterDetails & {
   id: number;
   owner: string; // username devolvido pela API do professor
   name: string;

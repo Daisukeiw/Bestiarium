@@ -1,11 +1,12 @@
 import * as SQLite from 'expo-sqlite';
 
+// Guarda a promessa (e não o banco) para que várias telas abrindo ao mesmo tempo usem uma única conexão.
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
 async function open() {
   const db = await SQLite.openDatabaseAsync('fichas.db');
-  // shortcut: sem versionamento de schema (CREATE IF NOT EXISTS), migrar com PRAGMA user_version se as tabelas mudarem.
   await db.execAsync(`
+    -- WAL: leituras não esperam as escritas. foreign_keys: o SQLite só respeita o ON DELETE CASCADE com isso ligado.
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
     CREATE TABLE IF NOT EXISTS monsters (
@@ -25,6 +26,7 @@ async function open() {
       created_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_monsters_owner ON monsters(owner);
+    -- Ações em tabela própria (1 ficha : N ações); apagar a ficha apaga as ações junto (CASCADE).
     CREATE TABLE IF NOT EXISTS monster_actions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       monster_id INTEGER NOT NULL REFERENCES monsters(id) ON DELETE CASCADE,
@@ -33,6 +35,12 @@ async function open() {
       description TEXT NOT NULL
     );
   `);
+  // Migrações: user_version guarda até onde o banco já foi atualizado.
+  const { user_version } = (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))!;
+  if (user_version < 1) {
+    // Campos de texto extras da ficha (sentidos, idiomas, resistências...) num JSON só.
+    await db.execAsync(`ALTER TABLE monsters ADD COLUMN details TEXT NOT NULL DEFAULT '{}'; PRAGMA user_version = 1;`);
+  }
   return db;
 }
 

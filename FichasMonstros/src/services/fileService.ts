@@ -2,6 +2,8 @@ import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import type { Monster, MonsterInput } from '@/types/Monster';
 import { slugify } from '@/utils/fileNames';
+import { EMPTY_MONSTER } from '@/constants/monsterOptions';
+import { pickDetails } from '@/utils/monsterDetails';
 
 export type Folder = 'imagens' | 'pdf' | 'json';
 
@@ -41,7 +43,8 @@ export async function importMonsterJson(): Promise<MonsterInput | null> {
   if (picked.canceled) return null;
   const data = JSON.parse(await picked.result.text());
   if (!isMonsterInput(data)) throw new Error('Este arquivo não é uma ficha de monstro válida.');
-  return { ...data, imagePath: null }; // o caminho da imagem só vale no aparelho de origem
+  // Fichas exportadas antes dos campos extras não têm details: completa com os valores vazios.
+  return { ...EMPTY_MONSTER, ...data, ...pickDetails(data), imagePath: null }; // o caminho da imagem só vale no aparelho de origem
 }
 
 export type StoredFile = { name: string; uri: string; folder: Folder };

@@ -7,5 +7,5 @@ export default function Index() {
   const { user, loading } = useAuth();
   if (loading) return null;
   if (!user) return <Redirect href="/login" />;
-  return <Redirect href={Platform.OS === 'web' ? '/session' : '/monsters'} />;
+  return <Redirect href={Platform.OS === 'web' ? '/fichas' : '/monsters'} />;
 }

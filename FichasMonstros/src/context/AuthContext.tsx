@@ -26,24 +26,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
+  // Login: a API confere usuário/senha e devolve o cookie; o username salvo vira o "dono" das fichas.
   const signIn = async (username: string, password: string) => {
     try {
       await authenticate(username, password);
     } catch (error) {
-      throw new Error(getApiErrorMessage(error));
+      throw new Error(getApiErrorMessage(error, { 401: 'Usuário ou senha inválidos.', 403: 'Usuário ou senha inválidos.' }));
     }
     await AsyncStorage.setItem(USER_KEY, username);
     setUser(username);
   };
 
+  // Cadastro só cria a conta na API; o usuário entra depois pela tela de login.
   const signUp = async (data: RegisterData) => {
     try {
       await createUser(data);
     } catch (error) {
-      throw new Error(getApiErrorMessage(error));
+      throw new Error(getApiErrorMessage(error, { 403: 'Cadastro recusado: usuário já existe ou dados inválidos.', 409: 'Usuário já existe.' }));
     }
   };
 
+  // A API não tem rota de logout: sair é esquecer o usuário salvo (o cookie expira sozinho em 2 min).
   const signOut = async () => {
     await AsyncStorage.removeItem(USER_KEY);
     setUser(null);
