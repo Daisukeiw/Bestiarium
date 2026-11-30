@@ -2,7 +2,7 @@
 
 Aplicativo para criar e organizar **fichas de monstros de RPG** (no modelo do bloco de estatísticas do D&D 5e), com **app Android** e **site** no mesmo projeto.
 
-Feito em React Native + Expo + TypeScript (Expo Router) como atividade avaliativa de Programação Mobile da Fatec. Sucessor do TrilhaRun.
+Feito em React Native + Expo + TypeScript (Expo Router) como atividade avaliativa de Programação Mobile da Fatec.
 
 ## Funcionalidades
 
